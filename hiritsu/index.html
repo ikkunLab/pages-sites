@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>いま、何比？</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    html, body {
+        margin: 0;
+        width: 100%;
+        min-height: 100%;
+        font-family:
+            system-ui,
+            -apple-system,
+            BlinkMacSystemFont,
+            "Segoe UI",
+            sans-serif;
+        background: #111;
+        color: #fff;
+    }
+
+    body {
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 30px;
+    }
+
+    .container {
+        width: min(900px, 100%);
+    }
+
+    h1 {
+        text-align: center;
+        margin: 0 0 8px;
+        font-size: clamp(28px, 5vw, 52px);
+    }
+
+    .subtitle {
+        text-align: center;
+        color: #aaa;
+        margin-bottom: 30px;
+    }
+
+    .screen {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        max-height: 50vh;
+        border: 3px solid #fff;
+        border-radius: 14px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 0 auto 30px;
+        position: relative;
+        overflow: hidden;
+        background:
+            linear-gradient(45deg, #222 25%, transparent 25%),
+            linear-gradient(-45deg, #222 25%, transparent 25%),
+            linear-gradient(45deg, transparent 75%, #222 75%),
+            linear-gradient(-45deg, transparent 75%, #222 75%);
+        background-size: 40px 40px;
+        background-position: 0 0, 0 20px, 20px -20px, -20px 0;
+    }
+
+    .screen::after {
+        content: "現在の表示領域";
+        position: absolute;
+        top: 12px;
+        left: 14px;
+        color: #aaa;
+        font-size: 13px;
+    }
+
+    .ratio-big {
+        font-size: clamp(42px, 9vw, 90px);
+        font-weight: 800;
+        letter-spacing: -3px;
+    }
+
+    .cards {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+    }
+
+    .card {
+        background: #1c1c1c;
+        border: 1px solid #333;
+        border-radius: 14px;
+        padding: 20px;
+    }
+
+    .label {
+        color: #999;
+        font-size: 13px;
+        margin-bottom: 6px;
+    }
+
+    .value {
+        font-size: clamp(24px, 5vw, 40px);
+        font-weight: 700;
+    }
+
+    .small {
+        font-size: 18px;
+        color: #aaa;
+        font-weight: 400;
+    }
+
+    .known {
+        margin-top: 14px;
+        background: #1c1c1c;
+        border: 1px solid #333;
+        border-radius: 14px;
+        padding: 20px;
+    }
+
+    .known-title {
+        color: #aaa;
+        margin-bottom: 12px;
+    }
+
+    .known-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .tag {
+        padding: 7px 11px;
+        border-radius: 8px;
+        background: #292929;
+        font-size: 14px;
+    }
+
+    .match {
+        margin-top: 18px;
+        text-align: center;
+        font-size: 18px;
+        color: #aaa;
+    }
+
+    @media (max-width: 600px) {
+        body {
+            padding: 18px;
+        }
+
+        .cards {
+            grid-template-columns: 1fr;
+        }
+
+        .screen {
+            max-height: 40vh;
+        }
+    }
+</style>
+
+</head>
+
+<body>
+
+<main class="container">
+<h1>いま、何比？</h1>
+<div class="subtitle">
+    このページが今使っている表示領域をリアルタイム測定
+</div>
+
+<div class="screen" id="screen">
+    <div class="ratio-big" id="ratioBig">-- : --</div>
+</div>
+
+<section class="cards">
+
+    <div class="card">
+        <div class="label">表示領域の幅</div>
+        <div class="value">
+            <span id="width">-</span>
+            <span class="small"> px</span>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="label">表示領域の高さ</div>
+        <div class="value">
+            <span id="height">-</span>
+            <span class="small"> px</span>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="label">正確な比率</div>
+        <div class="value" id="exact">-</div>
+    </div>
+
+    <div class="card">
+        <div class="label">小数値</div>
+        <div class="value" id="decimal">-</div>
+    </div>
+
+</section>
+
+<section class="known">
+    <div class="known-title">よくあるアスペクト比</div>
+
+    <div class="known-list">
+        <div class="tag">16:9 — HDTV / FHD / 4K</div>
+        <div class="tag">16:10 — PCディスプレイ</div>
+        <div class="tag">4:3 — 昔のテレビ</div>
+        <div class="tag">21:9 — ウルトラワイド</div>
+        <div class="tag">3:2 — 一部のPC・カメラ</div>
+        <div class="tag">9:16 — スマホ縦</div>
+        <div class="tag">1:1 — 正方形</div>
+    </div>
+
+    <div class="match" id="match">
+        計測中……
+    </div>
+</section>
+
+
+</main>
+
+<script>
+const widthEl = document.getElementById("width");
+const heightEl = document.getElementById("height");
+const ratioBigEl = document.getElementById("ratioBig");
+const exactEl = document.getElementById("exact");
+const decimalEl = document.getElementById("decimal");
+const matchEl = document.getElementById("match");
+
+const knownRatios = [
+    { name: "16:9", w: 16, h: 9 },
+    { name: "16:10", w: 16, h: 10 },
+    { name: "4:3", w: 4, h: 3 },
+    { name: "21:9", w: 21, h: 9 },
+    { name: "3:2", w: 3, h: 2 },
+    { name: "9:16", w: 9, h: 16 },
+    { name: "1:1", w: 1, h: 1 }
+];
+
+function gcd(a, b) {
+    a = Math.abs(a);
+    b = Math.abs(b);
+
+    while (b !== 0) {
+        const temp = a % b;
+        a = b;
+        b = temp;
+    }
+
+    return a;
+}
+
+function getSimplifiedRatio(w, h) {
+    const divisor = gcd(w, h);
+    return [w / divisor, h / divisor];
+}
+
+function findClosestRatio(value) {
+    let closest = null;
+    let smallestDifference = Infinity;
+
+    for (const ratio of knownRatios) {
+        const target = ratio.w / ratio.h;
+        const difference = Math.abs(value - target);
+
+        if (difference < smallestDifference) {
+            smallestDifference = difference;
+            closest = ratio;
+        }
+    }
+
+    return {
+        ratio: closest,
+        difference: smallestDifference
+    };
+}
+
+function update() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+
+    const decimal = w / h;
+    const [rw, rh] = getSimplifiedRatio(w, h);
+
+    widthEl.textContent = w;
+    heightEl.textContent = h;
+
+    ratioBigEl.textContent = `${rw} : ${rh}`;
+    exactEl.textContent = `${rw} : ${rh}`;
+    decimalEl.textContent = decimal.toFixed(4);
+
+    const closest = findClosestRatio(decimal);
+
+    // 0.5%以内なら「ほぼ○○」として表示
+    const relativeDifference =
+        Math.abs(decimal - (closest.ratio.w / closest.ratio.h))
+        / (closest.ratio.w / closest.ratio.h);
+
+    if (relativeDifference < 0.005) {
+        matchEl.textContent =
+            `かなり近い！ ${closest.ratio.name}（誤差 ${(relativeDifference * 100).toFixed(3)}%）`;
+    } else {
+        matchEl.textContent =
+            `一番近いのは ${closest.ratio.name}（誤差 ${(relativeDifference * 100).toFixed(2)}%）`;
+    }
+}
+
+window.addEventListener("resize", update);
+
+update();
+</script>
+
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"24bf5a68dad8405dab7e48e11646bdf3","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
