@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Markdown Viewer</title>
+<style>
+:root{
+  --bg:#0f1117; --panel:#171a23; --panel2:#1e2330; --text:#e8ebf2;
+  --muted:#8f98aa; --border:#2d3443; --accent:#7c9cff; --code:#0b0d12;
+  --shadow:0 10px 35px rgba(0,0,0,.18);
+}
+:root.light{
+  --bg:#f6f7fb; --panel:#fff; --panel2:#eef1f6; --text:#20242d;
+  --muted:#687386; --border:#d8dde7; --accent:#466ee8; --code:#f0f2f6;
+  --shadow:0 10px 35px rgba(25,35,55,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);transition:background .18s,color .18s}
+button,input{font:inherit}
+button{cursor:pointer}
+.topbar{height:60px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:color-mix(in srgb,var(--bg) 94%,transparent);position:sticky;top:0;z-index:20;backdrop-filter:blur(10px)}
+.brand{font-weight:800;letter-spacing:.2px}.brand span{color:var(--accent)}
+.actions{display:flex;gap:8px;align-items:center}
+.btn{border:1px solid var(--border);background:var(--panel2);color:var(--text);padding:8px 13px;border-radius:9px}
+.btn:hover{border-color:#53617a;background:color-mix(in srgb,var(--panel2) 75%,var(--accent))}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#08101f;font-weight:700}
+.search-wrap{display:none;position:relative}
+.search-wrap.active{display:block}
+.search-input{width:240px;border:1px solid var(--border);outline:0;background:var(--panel);color:var(--text);padding:8px 34px 8px 11px;border-radius:9px}
+.search-count{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--muted)}
+main{min-height:calc(100vh - 60px)}
+.dropzone{min-height:calc(100vh - 60px);display:flex;align-items:center;justify-content:center;padding:30px}
+.drop-card{width:min(680px,100%);border:2px dashed #394356;border-radius:20px;padding:55px 30px;text-align:center;background:linear-gradient(145deg,var(--panel),var(--bg));box-shadow:var(--shadow)}
+.drop-card.drag{border-color:var(--accent);background:color-mix(in srgb,var(--panel) 75%,var(--accent))}
+.drop-icon{font-size:52px;margin-bottom:12px}.drop-card h1{margin:0 0 10px;font-size:30px}.drop-card p{color:var(--muted);margin:8px 0}
+.file-input{display:none}.hint{font-size:13px;margin-top:18px!important}
+.viewer{display:none;max-width:1000px;margin:0 auto;padding:42px 28px 80px}
+.viewer.active{display:block}
+.doc{line-height:1.75;font-size:16px}
+.doc h1,.doc h2,.doc h3,.doc h4{line-height:1.3;margin-top:1.5em}
+.doc h1{font-size:2.2em;border-bottom:1px solid var(--border);padding-bottom:.25em}
+.doc h2{font-size:1.65em;border-bottom:1px solid var(--border);padding-bottom:.2em}
+.doc h3{font-size:1.3em}
+.doc a{color:var(--accent)}.doc img{max-width:100%;border-radius:10px}
+.doc blockquote{margin:1em 0;padding:.5em 1em;border-left:4px solid var(--accent);background:var(--panel);color:color-mix(in srgb,var(--text) 82%,var(--muted))}
+.doc code{background:var(--panel2);padding:.15em .4em;border-radius:5px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.code-wrap{position:relative;margin:1em 0}
+.doc pre{margin:0;background:var(--code);border:1px solid var(--border);padding:16px;overflow:auto;border-radius:10px;box-shadow:var(--shadow)}
+.doc pre code{background:none;padding:0}
+.copy-code{position:absolute;right:8px;top:8px;opacity:0;pointer-events:none;border:1px solid var(--border);background:var(--panel2);color:var(--text);padding:5px 9px;border-radius:7px;font-size:12px;transition:opacity .12s}
+.code-wrap:hover .copy-code,.copy-code:focus{opacity:1;pointer-events:auto}
+.copy-code.copied{background:var(--accent);color:#08101f;border-color:var(--accent)}
+.doc table{border-collapse:collapse;width:100%;margin:1em 0}
+.doc th,.doc td{border:1px solid var(--border);padding:8px 11px;text-align:left}
+.doc th{background:var(--panel2)}
+.doc hr{border:0;border-top:1px solid var(--border);margin:2em 0}
+mark.search-hit{background:#ffd84d;color:#111;border-radius:3px;padding:0 2px}
+mark.search-current{outline:2px solid var(--accent)}
+.filename{color:var(--muted);font-size:13px;margin-bottom:25px}
+.editor{display:none;height:calc(100vh - 60px);grid-template-columns:1fr 1fr}
+.editor.active{display:grid}
+.editor-pane{min-width:0;display:flex;flex-direction:column;border-right:1px solid var(--border)}
+.editor-head{padding:10px 14px;border-bottom:1px solid var(--border);color:var(--muted);font-size:13px}
+textarea{flex:1;width:100%;resize:none;border:0;outline:0;background:var(--bg);color:var(--text);padding:20px;font:14px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace}
+.editor-preview{overflow:auto;padding:30px}
+@media(max-width:800px){.search-input{width:160px}.editor.active{grid-template-columns:1fr}.editor-preview{display:none}.viewer{padding:28px 18px 60px}}
+@media print{
+  .topbar{display:none!important}.viewer{display:block!important;max-width:none;padding:0}.filename{margin-bottom:10px}
+  body{background:#fff;color:#000}.doc{color:#000}.doc a{color:#000}
+  .doc pre{box-shadow:none;border:1px solid #aaa}.copy-code{display:none!important}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">Markdown <span>Viewer</span></div>
+  <div class="actions">
+    <div class="search-wrap" id="searchWrap">
+      <input class="search-input" id="searchInput" type="search" placeholder="ページ内検索…" aria-label="ページ内検索">
+      <span class="search-count" id="searchCount"></span>
+    </div>
+    <button class="btn" id="searchBtn" hidden title="ページ内検索">🔎</button>
+    <button class="btn" id="pdfBtn" hidden title="PDFとして保存 / 印刷">🖨 PDF</button>
+    <button class="btn" id="themeBtn" title="ダーク / ライト切替">☀️</button>
+    <button class="btn" id="openBtn">📂 開く</button>
+    <button class="btn" id="editBtn" hidden>✏️ 編集</button>
+    <button class="btn" id="previewBtn" hidden>👁 プレビュー</button>
+  </div>
+</header>
+
+<main>
+  <section class="dropzone" id="dropzone">
+    <div class="drop-card" id="dropCard">
+      <div class="drop-icon">📄</div>
+      <h1>Markdownを開く</h1>
+      <p>Markdownファイルをここにドラッグ＆ドロップ</p>
+      <p>または</p>
+      <button class="btn primary" id="chooseBtn">ファイルを選択</button>
+      <p class="hint">.md / .markdown 対応 · ファイルはブラウザ内で処理</p>
+    </div>
+  </section>
+
+  <section class="viewer" id="viewer">
+    <div class="filename" id="filename"></div>
+    <article class="doc" id="rendered"></article>
+  </section>
+
+  <section class="editor" id="editor">
+    <div class="editor-pane">
+      <div class="editor-head">Markdown Editor</div>
+      <textarea id="source" spellcheck="false"></textarea>
+    </div>
+    <div class="editor-preview">
+      <article class="doc" id="editorRendered"></article>
+    </div>
+  </section>
+</main>
+
+<input type="file" id="fileInput" accept=".md,.markdown,text/markdown,text/plain">
+
+<script>
+const $ = id => document.getElementById(id);
+const dropzone=$("dropzone"), dropCard=$("dropCard"), viewer=$("viewer");
+const editor=$("editor"), source=$("source"), rendered=$("rendered"), editorRendered=$("editorRendered");
+const fileInput=$("fileInput"), openBtn=$("openBtn"), chooseBtn=$("chooseBtn");
+const editBtn=$("editBtn"), previewBtn=$("previewBtn"), filename=$("filename");
+const searchBtn=$("searchBtn"), searchWrap=$("searchWrap"), searchInput=$("searchInput"), searchCount=$("searchCount");
+const pdfBtn=$("pdfBtn"), themeBtn=$("themeBtn");
+
+let currentName="";
+
+function escapeHtml(s){
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+function inline(s){
+  s=escapeHtml(s);
+  s=s.replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g,'<img alt="$1" src="$2">');
+  s=s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  s=s.replace(/`([^`]+)`/g,'<code>$1</code>');
+  s=s.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+  s=s.replace(/__([^_]+)__/g,'<strong>$1</strong>');
+  s=s.replace(/(?<!\*)\*([^*]+)\*(?!\*)/g,'<em>$1</em>');
+  s=s.replace(/(?<!_)_([^_]+)_(?!_)/g,'<em>$1</em>');
+  s=s.replace(/~~([^~]+)~~/g,'<del>$1</del>');
+  return s;
+}
+
+function markdown(md){
+  const lines=md.replace(/\r\n?/g,"\n").split("\n");
+  let out="", i=0, paragraph=[];
+  const flush=()=>{if(paragraph.length){out+="<p>"+paragraph.map(inline).join("<br>")+"</p>";paragraph=[];}};
+
+  while(i<lines.length){
+    let l=lines[i];
+
+    if(/^```/.test(l) || /^~~~/.test(l)){
+      flush(); const fence=l.slice(0,3), lang=l.slice(3).trim(); i++;
+      let code=[];
+      while(i<lines.length && !lines[i].startsWith(fence)){code.push(lines[i]);i++;}
+      i++;
+      out+=`<div class="code-wrap"><button class="copy-code" type="button" title="コードをコピー">📋 コピー</button><pre><code class="language-${escapeHtml(lang)}">${escapeHtml(code.join("\n"))}</code></pre></div>`;
+      continue;
+    }
+
+    if(/^ {0,3}#{1,6}\s/.test(l)){
+      flush(); const m=l.match(/^ {0,3}(#{1,6})\s+(.*)$/);
+      const n=m[1].length; out+=`<h${n}>${inline(m[2])}</h${n}>`; i++; continue;
+    }
+    if(/^ {0,3}>\s?/.test(l)){
+      flush(); let q=[];
+      while(i<lines.length && /^ {0,3}>\s?/.test(lines[i])){q.push(lines[i].replace(/^ {0,3}>\s?/,""));i++;}
+      out+="<blockquote>"+q.map(inline).join("<br>")+"</blockquote>"; continue;
+    }
+    if(/^ {0,3}([-*_])(?:\s*\1){2,}\s*$/.test(l)){
+      flush(); out+="<hr>"; i++; continue;
+    }
+
+    if(/^\s*[-*+]\s+/.test(l)){
+      flush(); let items=[];
+      while(i<lines.length && /^\s*[-*+]\s+/.test(lines[i])){items.push(lines[i].replace(/^\s*[-*+]\s+/,""));i++;}
+      out+="<ul>"+items.map(x=>"<li>"+inline(x)+"</li>").join("")+"</ul>"; continue;
+    }
+    if(/^\s*\d+\.\s+/.test(l)){
+      flush(); let items=[];
+      while(i<lines.length && /^\s*\d+\.\s+/.test(lines[i])){items.push(lines[i].replace(/^\s*\d+\.\s+/,""));i++;}
+      out+="<ol>"+items.map(x=>"<li>"+inline(x)+"</li>").join("")+"</ol>"; continue;
+    }
+
+    if(l.trim()===""){flush();i++;continue;}
+
+    if(i+1<lines.length && /^\s*\|?[\s:-]+(?:\|[\s:-]+)+\|?\s*$/.test(lines[i+1])){
+      flush();
+      const split=row=>row.trim().replace(/^\||\|$/g,"").split("|").map(x=>x.trim());
+      const headers=split(l); i+=2; let rows=[];
+      while(i<lines.length && lines[i].includes("|") && lines[i].trim()!==""){rows.push(split(lines[i]));i++;}
+      out+="<table><thead><tr>"+headers.map(x=>"<th>"+inline(x)+"</th>").join("")+"</tr></thead><tbody>";
+      out+=rows.map(r=>"<tr>"+headers.map((_,j)=>"<td>"+inline(r[j]||"")+"</td>").join("")+"</tr>").join("");
+      out+="</tbody></table>"; continue;
+    }
+
+    paragraph.push(l); i++;
+  }
+  flush(); return out;
+}
+
+function wireCodeCopy(root){
+  root.querySelectorAll(".copy-code").forEach(btn=>{
+    btn.onclick=async()=>{
+      const code=btn.parentElement.querySelector("pre code")?.textContent || "";
+      try{
+        await navigator.clipboard.writeText(code);
+      }catch{
+        const ta=document.createElement("textarea");
+        ta.value=code; document.body.appendChild(ta); ta.select();
+        document.execCommand("copy"); ta.remove();
+      }
+      const old=btn.textContent;
+      btn.textContent="✓ コピー済み";
+      btn.classList.add("copied");
+      setTimeout(()=>{btn.textContent=old;btn.classList.remove("copied")},1200);
+    };
+  });
+}
+function renderPreview(root, md){
+  root.innerHTML=markdown(md);
+  wireCodeCopy(root);
+}
+function showPreview(){
+  editor.classList.remove("active");
+  viewer.classList.add("active");
+  dropzone.style.display="none";
+  editBtn.hidden=false; previewBtn.hidden=true;
+  searchBtn.hidden=false; pdfBtn.hidden=false;
+  renderPreview(rendered, source.value);
+}
+function showEditor(){
+  viewer.classList.remove("active");
+  editor.classList.add("active");
+  editBtn.hidden=true; previewBtn.hidden=false;
+  renderPreview(editorRendered, source.value);
+  source.focus();
+}
+function loadFile(file){
+  if(!file) return;
+  const ok=/\.(md|markdown)$/i.test(file.name);
+  if(!ok){alert("Markdownファイル（.md / .markdown）を選んでね。");return;}
+  const reader=new FileReader();
+  reader.onload=()=>{currentName=file.name;filename.textContent=currentName;source.value=reader.result;showPreview();};
+  reader.readAsText(file);
+}
+
+chooseBtn.onclick=()=>fileInput.click();
+openBtn.onclick=()=>fileInput.click();
+fileInput.onchange=e=>loadFile(e.target.files[0]);
+editBtn.onclick=showEditor;
+previewBtn.onclick=showPreview;
+source.oninput=()=>{renderPreview(editorRendered, source.value);};
+source.addEventListener("input",()=>{renderPreview(editorRendered, source.value);});
+
+themeBtn.onclick=()=>{
+  document.documentElement.classList.toggle("light");
+  const light=document.documentElement.classList.contains("light");
+  themeBtn.textContent=light ? "🌙" : "☀️";
+  localStorage.setItem("mdviewer-theme", light ? "light" : "dark");
+};
+if(localStorage.getItem("mdviewer-theme")==="light"){
+  document.documentElement.classList.add("light"); themeBtn.textContent="🌙";
+}
+
+pdfBtn.onclick=()=>window.print();
+
+let searchIndex=-1;
+function clearSearch(){
+  const root=rendered;
+  root.querySelectorAll("mark.search-hit").forEach(m=>m.replaceWith(document.createTextNode(m.textContent)));
+  searchCount.textContent="";
+  searchIndex=-1;
+}
+function doSearch(){
+  clearSearch();
+  const q=searchInput.value.trim();
+  if(!q){return;}
+  const walker=document.createTreeWalker(rendered,NodeFilter.SHOW_TEXT);
+  const nodes=[];
+  while(walker.nextNode()) nodes.push(walker.currentNode);
+  let count=0;
+  for(const node of nodes){
+    if(!node.parentElement || ["SCRIPT","STYLE","BUTTON"].includes(node.parentElement.tagName)) continue;
+    const text=node.nodeValue, lower=text.toLowerCase(), needle=q.toLowerCase();
+    let pos=0, frag=document.createDocumentFragment(), found=false;
+    while(true){
+      const at=lower.indexOf(needle,pos);
+      if(at<0){if(found) frag.appendChild(document.createTextNode(text.slice(pos)));break;}
+      frag.appendChild(document.createTextNode(text.slice(pos,at)));
+      const mark=document.createElement("mark"); mark.className="search-hit"; mark.textContent=text.slice(at,at+q.length);
+      frag.appendChild(mark); pos=at+q.length; found=true; count++;
+    }
+    if(found) node.replaceWith(frag);
+  }
+  searchCount.textContent=count ? `1/${count}` : "0件";
+  if(count){searchIndex=0; focusSearchHit();}
+}
+function focusSearchHit(){
+  const hits=[...rendered.querySelectorAll("mark.search-hit")];
+  hits.forEach(h=>h.classList.remove("search-current"));
+  if(!hits.length)return;
+  searchIndex=(searchIndex+hits.length)%hits.length;
+  hits[searchIndex].classList.add("search-current");
+  hits[searchIndex].scrollIntoView({block:"center",behavior:"smooth"});
+  searchCount.textContent=`${searchIndex+1}/${hits.length}`;
+}
+searchBtn.onclick=()=>{
+  searchWrap.classList.toggle("active");
+  if(searchWrap.classList.contains("active")){searchInput.focus();searchInput.select();}
+  else{searchInput.value="";clearSearch();}
+};
+searchInput.addEventListener("input",doSearch);
+searchInput.addEventListener("keydown",e=>{
+  if(e.key==="Enter"){e.preventDefault();focusSearchHit();}
+  if(e.key==="Escape"){searchWrap.classList.remove("active");searchInput.value="";clearSearch();}
+});
+
+["dragenter","dragover"].forEach(ev=>dropzone.addEventListener(ev,e=>{e.preventDefault();dropCard.classList.add("drag")}));
+["dragleave","drop"].forEach(ev=>dropzone.addEventListener(ev,e=>{e.preventDefault();dropCard.classList.remove("drag")}));
+dropzone.addEventListener("drop",e=>loadFile(e.dataTransfer.files[0]));
+</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"24bf5a68dad8405dab7e48e11646bdf3","r":1,"spa":2}' crossorigin="anonymous"></script>
