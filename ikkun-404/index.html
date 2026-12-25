@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>404 — Page Not Found</title>
+
+  <meta name="description" content="The requested resource could not be found.">
+  <meta name="robots" content="noindex">
+
+  <style>
+    :root {
+      --bg: #05070a;
+      --panel: rgba(255, 255, 255, 0.045);
+      --border: rgba(255, 255, 255, 0.10);
+      --text: #f4f7fb;
+      --muted: #8d98a8;
+      --accent: #7dd3fc;
+      --accent-2: #818cf8;
+      --danger: #fb7185;
+      --green: #4ade80;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      width: 100%;
+      min-height: 100%;
+    }
+
+    body {
+      background:
+        radial-gradient(
+          circle at 50% 42%,
+          rgba(99, 102, 241, 0.12),
+          transparent 32%
+        ),
+        radial-gradient(
+          circle at 80% 10%,
+          rgba(56, 189, 248, 0.07),
+          transparent 28%
+        ),
+        var(--bg);
+
+      color: var(--text);
+
+      font-family:
+        Inter,
+        ui-sans-serif,
+        system-ui,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* =========================
+       Background Grid
+    ========================= */
+
+    .grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.23;
+
+      background-image:
+        linear-gradient(
+          rgba(255,255,255,0.035) 1px,
+          transparent 1px
+        ),
+        linear-gradient(
+          90deg,
+          rgba(255,255,255,0.035) 1px,
+          transparent 1px
+        );
+
+      background-size: 48px 48px;
+
+      mask-image:
+        radial-gradient(
+          ellipse at center,
+          black 0%,
+          transparent 75%
+        );
+    }
+
+    .glow {
+      position: fixed;
+      width: 420px;
+      height: 420px;
+
+      border-radius: 50%;
+
+      background:
+        radial-gradient(
+          circle,
+          rgba(129, 140, 248, 0.12),
+          transparent 68%
+        );
+
+      filter: blur(20px);
+
+      pointer-events: none;
+
+      animation: float 12s ease-in-out infinite;
+    }
+
+    .glow.one {
+      top: 5%;
+      left: 8%;
+    }
+
+    .glow.two {
+      right: 5%;
+      bottom: 0;
+      animation-delay: -5s;
+    }
+
+    @keyframes float {
+      0%, 100% {
+        transform: translate3d(0, 0, 0);
+      }
+
+      50% {
+        transform: translate3d(30px, -25px, 0);
+      }
+    }
+
+    /* =========================
+       Header
+    ========================= */
+
+    header {
+      position: relative;
+      z-index: 10;
+
+      height: 72px;
+
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+
+      padding: 0 42px;
+
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+
+      backdrop-filter: blur(18px);
+      background: rgba(5, 7, 10, 0.55);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .brand-mark {
+      width: 27px;
+      height: 27px;
+
+      border-radius: 8px;
+
+      display: grid;
+      place-items: center;
+
+      background:
+        linear-gradient(
+          135deg,
+          var(--accent),
+          var(--accent-2)
+        );
+
+      color: #020617;
+
+      font-size: 13px;
+      font-weight: 900;
+
+      box-shadow:
+        0 0 25px rgba(125, 211, 252, 0.25);
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+
+      color: var(--muted);
+
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+
+      border-radius: 50%;
+
+      background: var(--green);
+
+      box-shadow:
+        0 0 10px rgba(74, 222, 128, 0.7);
+    }
+
+    /* =========================
+       Main
+    ========================= */
+
+    main {
+      position: relative;
+      z-index: 2;
+
+      min-height: calc(100vh - 72px);
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      padding: 80px 24px;
+    }
+
+    .container {
+      width: min(940px, 100%);
+
+      text-align: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+
+      padding: 7px 11px;
+
+      border: 1px solid var(--border);
+      border-radius: 999px;
+
+      background: rgba(255,255,255,0.035);
+
+      color: var(--muted);
+
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+
+      backdrop-filter: blur(10px);
+
+      animation: fadeUp 0.7s ease both;
+    }
+
+    .eyebrow::before {
+      content: "";
+
+      width: 6px;
+      height: 6px;
+
+      border-radius: 50%;
+
+      background: var(--danger);
+
+      box-shadow:
+        0 0 10px rgba(251, 113, 133, 0.7);
+    }
+
+    .code {
+      margin-top: 22px;
+
+      font-size:
+        clamp(120px, 22vw, 250px);
+
+      line-height: 0.82;
+
+      font-weight: 900;
+
+      letter-spacing: -0.09em;
+
+      background:
+        linear-gradient(
+          180deg,
+          #ffffff 0%,
+          #dbeafe 42%,
+          #818cf8 100%
+        );
+
+      -webkit-background-clip: text;
+      background-clip: text;
+
+      color: transparent;
+
+      text-shadow:
+        0 0 60px rgba(129, 140, 248, 0.12);
+
+      user-select: none;
+
+      animation:
+        fadeUp 0.8s ease both,
+        subtleFloat 8s ease-in-out infinite;
+    }
+
+    @keyframes subtleFloat {
+      0%, 100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-5px);
+      }
+    }
+
+    h1 {
+      margin: 34px 0 12px;
+
+      font-size: clamp(26px, 4vw, 42px);
+
+      line-height: 1.1;
+
+      letter-spacing: -0.035em;
+
+      animation: fadeUp 0.9s 0.05s ease both;
+    }
+
+    .description {
+      max-width: 610px;
+
+      margin: 0 auto;
+
+      color: var(--muted);
+
+      font-size: 15px;
+      line-height: 1.8;
+
+      animation: fadeUp 0.9s 0.1s ease both;
+    }
+
+    /* =========================
+       Buttons
+    ========================= */
+
+    .actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 11px;
+
+      margin-top: 30px;
+
+      animation: fadeUp 0.9s 0.15s ease both;
+    }
+
+    button,
+    a {
+      font: inherit;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+
+      min-width: 150px;
+
+      padding: 12px 17px;
+
+      border-radius: 10px;
+
+      text-decoration: none;
+
+      font-size: 13px;
+      font-weight: 700;
+
+      cursor: pointer;
+
+      transition:
+        transform 0.2s ease,
+        border-color 0.2s ease,
+        background 0.2s ease,
+        box-shadow 0.2s ease;
+    }
+
+    .button.primary {
+      color: #020617;
+
+      background:
+        linear-gradient(
+          135deg,
+          #e0f2fe,
+          #a5b4fc
+        );
+
+      border: 1px solid rgba(255,255,255,0.25);
+
+      box-shadow:
+        0 8px 30px rgba(99, 102, 241, 0.16);
+    }
+
+    .button.secondary {
+      color: var(--text);
+
+      background: rgba(255,255,255,0.04);
+
+      border: 1px solid var(--border);
+    }
+
+    .button:hover {
+      transform: translateY(-2px);
+    }
+
+    .button.primary:hover {
+      box-shadow:
+        0 12px 35px rgba(99, 102, 241, 0.28);
+    }
+
+    .button.secondary:hover {
+      background: rgba(255,255,255,0.075);
+      border-color: rgba(255,255,255,0.18);
+    }
+
+    /* =========================
+       Diagnostics
+    ========================= */
+
+    .diagnostics {
+      margin: 55px auto 0;
+
+      max-width: 760px;
+
+      display: grid;
+      grid-template-columns:
+        repeat(3, 1fr);
+
+      overflow: hidden;
+
+      border: 1px solid var(--border);
+      border-radius: 14px;
+
+      background:
+        linear-gradient(
+          180deg,
+          rgba(255,255,255,0.045),
+          rgba(255,255,255,0.018)
+        );
+
+      backdrop-filter: blur(18px);
+
+      text-align: left;
+
+      animation: fadeUp 1s 0.2s ease both;
+    }
+
+    .diagnostic {
+      padding: 17px 19px;
+
+      border-right: 1px solid var(--border);
+    }
+
+    .diagnostic:last-child {
+      border-right: none;
+    }
+
+    .label {
+      color: #667085;
+
+      font-size: 9px;
+      font-weight: 800;
+
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+
+      margin-bottom: 7px;
+    }
+
+    .value {
+      color: #dbe3ee;
+
+      font-family:
+        ui-monospace,
+        SFMono-Regular,
+        Menlo,
+        monospace;
+
+      font-size: 12px;
+
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* =========================
+       Footer
+    ========================= */
+
+    footer {
+      margin-top: 32px;
+
+      color: #586273;
+
+      font-size: 11px;
+
+      font-family:
+        ui-monospace,
+        SFMono-Regular,
+        Menlo,
+        monospace;
+
+      animation: fadeUp 1s 0.25s ease both;
+    }
+
+    footer span {
+      color: #7c8797;
+    }
+
+    /* =========================
+       Animation
+    ========================= */
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* =========================
+       Mobile
+    ========================= */
+
+    @media (max-width: 650px) {
+      header {
+        padding: 0 20px;
+      }
+
+      .status {
+        display: none;
+      }
+
+      main {
+        padding:
+          60px 18px
+          50px;
+      }
+
+      .description {
+        font-size: 14px;
+      }
+
+      .diagnostics {
+        grid-template-columns: 1fr;
+      }
+
+      .diagnostic {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .diagnostic:last-child {
+        border-bottom: none;
+      }
+
+      .button {
+        width: 100%;
+      }
+    }
+
+    /* =========================
+       Reduced Motion
+    ========================= */
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+<script src="https://keepandroidopen.org/banner.js?lang=ja&size=normal&animation=off"></script>
+  <div class="grid"></div>
+
+  <div class="glow one"></div>
+  <div class="glow two"></div>
+
+  <header>
+    <div class="brand">
+      <div class="brand-mark">IK</div>
+      <span>IKKUN.UK</span>
+    </div>
+
+    <div class="status">
+      <span class="status-dot"></span>
+      ALL SYSTEMS OPERATIONAL
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+
+      <div class="eyebrow">
+        HTTP 404 · RESOURCE NOT FOUND
+      </div>
+
+      <div class="code">
+        404
+      </div>
+
+      <h1>
+        お探しのページが見つかりません。
+      </h1>
+
+      <p class="description">
+        指定されたURLに対応するリソースは存在しないか、
+        移動・削除された可能性があります。
+        URLをご確認いただくか、ホームページへ戻ってください。
+      </p>
+
+      <div class="actions">
+
+        <a
+          class="button primary"
+          href="/"
+        >
+          <span>⌂</span>
+          ホームへ戻る
+        </a>
+
+        <button
+          class="button secondary"
+          onclick="history.back()"
+        >
+          <span>←</span>
+          前のページへ
+        </button>
+
+      </div>
+
+      <div class="diagnostics">
+
+        <div class="diagnostic">
+          <div class="label">
+            Status
+          </div>
+
+          <div class="value">
+            404 NOT_FOUND
+          </div>
+        </div>
+
+        <div class="diagnostic">
+          <div class="label">
+            Request ID
+          </div>
+
+          <div
+            class="value"
+            id="request-id"
+          >
+            generating...
+          </div>
+        </div>
+
+        <div class="diagnostic">
+          <div class="label">
+            Timestamp
+          </div>
+
+          <div
+            class="value"
+            id="timestamp"
+          >
+            generating...
+          </div>
+        </div>
+
+      </div>
+
+      <footer>
+        <span>EDGE STATUS</span>
+        ·
+        Request processed normally
+        ·
+        <span>© 2026 IKKUN.UK</span>
+      </footer>
+
+    </div>
+  </main>
+
+  <script>
+    /*
+     * Generate a realistic-looking request ID.
+     * This is cosmetic only.
+     */
+    function generateRequestId() {
+      const bytes = new Uint8Array(12);
+
+      crypto.getRandomValues(bytes);
+
+      return [...bytes]
+        .map(byte =>
+          byte.toString(16).padStart(2, "0")
+        )
+        .join("");
+    }
+
+    function updateDiagnostics() {
+
+      const requestId =
+        generateRequestId();
+
+      const timestamp =
+        new Date()
+          .toISOString()
+          .replace("T", " ")
+          .replace("Z", " UTC");
+
+      document
+        .getElementById("request-id")
+        .textContent = requestId;
+
+      document
+        .getElementById("timestamp")
+        .textContent = timestamp;
+    }
+
+    updateDiagnostics();
+
+    /*
+     * A tiny console message for developers.
+     * Because apparently every serious IT company
+     * has mysterious console messages.
+     */
+    console.log(
+      "%c404",
+      "font-size:28px;font-weight:900;"
+    );
+
+    console.log(
+      "%cResource not found.",
+      "font-size:13px;color:#94a3b8;"
+    );
+
+    console.log(
+      "Request ID:",
+      document.getElementById("request-id").textContent
+    );
+  </script>
+
+</body>
+</html>

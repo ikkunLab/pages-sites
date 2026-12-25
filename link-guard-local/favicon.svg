@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <path d="M32 4 L56 12 V28 C56 44 44 56 32 60 C20 56 8 44 8 28 V12 Z"
+        fill="#1e293b"/>
+  <circle cx="28" cy="30" r="10"
+          fill="none" stroke="#ffffff" stroke-width="4"/>
+  <line x1="35" y1="37" x2="46" y2="48"
+        stroke="#ffffff" stroke-width="4"
+        stroke-linecap="round"/>
+  <polyline points="23,30 28,35 36,25"
+            fill="none"
+            stroke="#10b981"
+            stroke-width="4"
+            stroke-linecap="round"
+            stroke-linejoin="round"/>
+</svg>

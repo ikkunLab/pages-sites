@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>⚡ 完全自炊版・万能解凍くん ⚡</title>
+    <script src="./libarchive.js"></script>
+    <style>
+        :root { --main: #4a90e2; --bg: #f8f9fa; --text: #333; }
+        body { font-family: sans-serif; background: var(--bg); color: var(--text); padding: 20px; }
+        .container { max-width: 600px; margin: 0 auto; background: white; border-radius: 20px; padding: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .drop-zone { border: 3px dashed #cbd5e0; border-radius: 15px; padding: 40px; text-align: center; cursor: pointer; position: relative; }
+        #file-input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+        #console { margin-top: 20px; padding: 15px; border-radius: 10px; background: #2d3436; color: #dfe6e9; font-family: monospace; font-size: 0.85rem; max-height: 150px; overflow-y: auto; }
+        .file-list { margin-top: 20px; border-top: 2px solid #eee; }
+        .file-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid #f1f1f1; }
+        .save-btn { background: #2ecc71; color: white; padding: 5px 12px; border-radius: 6px; text-decoration: none; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📦 万能解凍マシン (Self-Hosted)</h1>
+    <div class="drop-zone">
+        <p>ここにファイルをドロップ！</p>
+        <input type="file" id="file-input">
+    </div>
+    <div id="console">> システム起動中...</div>
+    <div class="file-list" id="file-list"></div>
+</div>
+
+<script>
+    const consoleBox = document.getElementById('console');
+    const fileList = document.getElementById('file-list');
+
+    function log(msg, color = "#dfe6e9") {
+        const div = document.createElement('div');
+        div.style.color = color;
+        div.textContent = `> ${msg}`;
+        consoleBox.appendChild(div);
+        consoleBox.scrollTop = consoleBox.scrollHeight;
+    }
+
+    // ライブラリの初期化（同じフォルダ内のファイルを指定）
+    window.onload = () => {
+        try {
+            Archive.init({
+                workerUrl: './worker-bundle.js' // ここがポイント！
+            });
+            log("全ての準備が整ったよ！");
+        } catch (e) {
+            log("起動エラー: " + e.message, "#ff7675");
+        }
+    };
+
+    document.getElementById('file-input').addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        log(`${file.name} を解析中...`);
+        fileList.innerHTML = '';
+
+        try {
+            const archive = await Archive.open(file);
+            const files = await archive.extractFiles();
+            log("解凍成功！✨");
+
+            for (const [name, data] of Object.entries(files)) {
+                if (data instanceof File) {
+                    const item = document.createElement('div');
+                    item.className = 'file-item';
+                    item.innerHTML = `<span>${name}</span><a href="${URL.createObjectURL(data)}" download="${name}" class="save-btn">保存</a>`;
+                    fileList.appendChild(item);
+                }
+            }
+        } catch (err) {
+            log("エラー発生: " + err.message, "#ff7675");
+        }
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NoiseDeck</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+    <div class="app">
+        <canvas id="spectrum"></canvas>
+
+        <div class="controls">
+            <button id="playBtn" class="play-btn">▶</button>
+
+            <div class="noise-selector">
+                <label class="noise-option white">
+                    <input type="radio" name="noise" value="white" checked> White
+                </label>
+                <label class="noise-option pink">
+                    <input type="radio" name="noise" value="pink"> Pink
+                </label>
+                <label class="noise-option brown">
+                    <input type="radio" name="noise" value="brown"> Brown
+                </label>
+                <label class="noise-option blue">
+                    <input type="radio" name="noise" value="blue"> Blue
+                </label>
+            </div>
+
+            <div class="volume-control">
+                <input type="range" id="volumeSlider" min="0" max="0.9" step="0.01" value="0.3">
+            </div>
+
+            <button id="modeToggle" class="mode-btn">Simple</button>
+        </div>
+
+        <div id="info" class="info"></div>
+    </div>
+
+    <script src="main.js"></script>
+</body>
+</html>

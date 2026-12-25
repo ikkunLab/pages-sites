@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ランダムルーレット</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f8f9fa;
+            color: #333;
+            padding-bottom: 50px;
+        }
+
+        h1 { font-size: 1.5rem; color: #555; margin: 10px 0; }
+
+        /* ルーレット本体 */
+        .roulette-wrapper {
+            position: relative;
+            width: 350px;
+            height: 350px;
+            margin: 20px 0;
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            border: 8px solid #fff;
+            transition: transform 4s cubic-bezier(0.15, 0, 0.15, 1);
+        }
+
+        .pointer {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0; 
+            height: 0; 
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 30px solid #ff4757;
+            z-index: 10;
+            filter: drop-shadow(0 2px 2px rgba(0,0,0,0.3));
+        }
+
+        /* アクションエリア */
+        .actions {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        #spinBtn {
+            padding: 15px 60px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+            background: linear-gradient(45deg, #ff6b6b, #ff4757);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 71, 87, 0.4);
+            transition: transform 0.2s;
+        }
+        #spinBtn:active { transform: scale(0.95); }
+
+        #resultText {
+            font-size: 1.5rem;
+            font-weight: bold;
+            min-height: 1.5em;
+            color: #2f3542;
+        }
+
+        /* 項目追加エリア（表の顔） */
+        .editor-area {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            width: 90%;
+            max-width: 400px;
+            margin-top: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .input-group input {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+        }
+        .input-group input:focus { border-color: #ff4757; }
+
+        .add-btn {
+            background-color: #2ed573;
+            color: white;
+            border: none;
+            padding: 0 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* リスト表示 */
+        .item-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #f1f2f6;
+        }
+        .list-item:last-child { border-bottom: none; }
+
+        .item-name { font-weight: 500; }
+        .delete-btn {
+            color: #a4b0be;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 0 5px;
+        }
+        .delete-btn:hover { color: #ff4757; }
+
+        /* 裏操作パネル（隠し） */
+        #secret-panel {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #2f3542;
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 0 50px rgba(0,0,0,0.7);
+            z-index: 999;
+            width: 300px;
+            border: 2px solid #ff4757;
+        }
+
+        #secret-panel h2 {
+            margin-top: 0;
+            color: #ff4757;
+            font-size: 1.2rem;
+            text-align: center;
+            border-bottom: 1px solid #57606f;
+            padding-bottom: 10px;
+        }
+
+        .rig-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .rig-input {
+            width: 60px;
+            padding: 5px;
+            background: #57606f;
+            border: none;
+            color: white;
+            text-align: center;
+            border-radius: 5px;
+        }
+        .close-secret {
+            width: 100%;
+            padding: 10px;
+            margin-top: 15px;
+            background: #ff4757;
+            border: none;
+            color: white;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+    </style>
+</head>
+<body>
+
+    <h1>🎯 ランダムルーレット！</h1>
+    <h2>javascriptを使用して、完全にランダムに動いてるよ！</h2>
+
+    <div class="roulette-wrapper">
+        <div class="pointer"></div>
+        <canvas id="rouletteCanvas" width="800" height="800"></canvas>
+    </div>
+
+    <div class="actions">
+        <div id="resultText">STARTボタンを押してね</div>
+        <button id="spinBtn">START!</button>
+    </div>
+
+    <div class="editor-area">
+        <div class="input-group">
+            <input type="text" id="newItemName" placeholder="項目名を入力 (例: ラーメン)">
+            <button class="add-btn" id="addItemBtn">追加</button>
+        </div>
+        <ul class="item-list" id="publicList">
+            </ul>
+    </div>
+
+    <div id="secret-panel">
+        <h2>㊙ 確率操作 (Weight)</h2>
+        <div id="secretList"></div>
+        <button class="close-secret" id="closeSecretBtn">設定完了</button>
+    </div>
+
+    <script>
+        // 設定
+        const canvas = document.getElementById('rouletteCanvas');
+        const ctx = canvas.getContext('2d');
+        const spinBtn = document.getElementById('spinBtn');
+        const resultText = document.getElementById('resultText');
+        const newItemInput = document.getElementById('newItemName');
+        const addItemBtn = document.getElementById('addItemBtn');
+        const publicList = document.getElementById('publicList');
+        
+        // 隠し要素
+        const secretPanel = document.getElementById('secret-panel');
+        const secretList = document.getElementById('secretList');
+        const closeSecretBtn = document.getElementById('closeSecretBtn');
+
+        // データ (Weightは初期値1)
+        let items = [
+            { label: 'Aランチ', weight: 1, color: '#ff6b81' },
+            { label: 'Bランチ', weight: 1, color: '#ff9f43' },
+            { label: 'コンビニ', weight: 1, color: '#1dd1a1' }
+        ];
+        
+        // カラーパレット
+        const colors = ['#ff6b81', '#ff9f43', '#feca57', '#1dd1a1', '#54a0ff', '#5f27cd', '#c8d6e5', '#8395a7'];
+
+        let isSpinning = false;
+
+        // 描画処理
+        function draw() {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const radius = canvas.width / 2;
+            const sliceAngle = (2 * Math.PI) / items.length;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            items.forEach((item, i) => {
+                const startAngle = i * sliceAngle;
+                const endAngle = startAngle + sliceAngle;
+
+                // パイ
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.arc(centerX, centerY, radius, startAngle, endAngle);
+                ctx.fillStyle = item.color;
+                ctx.fill();
+                ctx.stroke();
+
+                // テキスト
+                ctx.save();
+                ctx.translate(centerX, centerY);
+                ctx.rotate(startAngle + sliceAngle / 2);
+                ctx.textAlign = "right";
+                ctx.fillStyle = "#fff";
+                ctx.font = "bold 50px sans-serif";
+                ctx.shadowColor = "rgba(0,0,0,0.3)";
+                ctx.shadowBlur = 4;
+                ctx.fillText(item.label, radius - 50, 18);
+                ctx.restore();
+            });
+        }
+
+        // リスト更新 (表側)
+        function updatePublicList() {
+            publicList.innerHTML = '';
+            items.forEach((item, index) => {
+                const li = document.createElement('li');
+                li.className = 'list-item';
+                li.innerHTML = `
+                    <span class="item-name" style="color:${item.color}">● ${item.label}</span>
+                    <button class="delete-btn" onclick="removeItem(${index})">×</button>
+                `;
+                publicList.appendChild(li);
+            });
+        }
+
+        // アイテム追加
+        function addItem() {
+            const name = newItemInput.value.trim();
+            if (!name) return;
+            
+            const randomColor = colors[Math.floor(Math.random() * colors.length)];
+            items.push({ label: name, weight: 1, color: randomColor }); // デフォルト重みは1
+            newItemInput.value = '';
+            updatePublicList();
+            draw();
+        }
+
+        // アイテム削除
+        window.removeItem = (index) => {
+            if (items.length <= 1) return alert("これ以上減らせません！");
+            items.splice(index, 1);
+            updatePublicList();
+            draw();
+        };
+
+        // イベントリスナー
+        addItemBtn.addEventListener('click', addItem);
+        newItemInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addItem();
+        });
+
+        // 抽選ロジック (重み対応)
+        function getWinnerIndex() {
+            const totalWeight = items.reduce((sum, i) => sum + i.weight, 0);
+            let r = Math.random() * totalWeight;
+            for (let i = 0; i < items.length; i++) {
+                if (r < items[i].weight) return i;
+                r -= items[i].weight;
+            }
+            return 0;
+        }
+
+        // スピン開始
+        spinBtn.addEventListener('click', () => {
+            if (isSpinning) return;
+            isSpinning = true;
+            resultText.innerText = "抽選中...";
+
+            const winnerIndex = getWinnerIndex();
+            const sliceDeg = 360 / items.length;
+            const extraSpins = 360 * 10; // いっぱい回す
+            
+            // 針(top)の位置にwinnerが来る角度を計算
+            // 通常Canvasは0度が右(3時)なので補正が必要だが、
+            // CSS rotateは見かけ上の回転なので、
+            // 「360 - (index * 1区画) - (半区画)」で頂点に来る計算
+            // さらに初期状態(-90degスタート想定)に合わせて調整
+            const targetAngle = 360 - (winnerIndex * sliceDeg) - (sliceDeg / 2) - 90;
+            
+            const finalDeg = extraSpins + targetAngle;
+
+            canvas.style.transform = `rotate(${finalDeg}deg)`;
+
+            setTimeout(() => {
+                isSpinning = false;
+                resultText.innerHTML = `結果は <span style="color:${items[winnerIndex].color}; font-size:1.8rem;">${items[winnerIndex].label}</span> です！`;
+                
+                // 次回のためにリセット
+                const resetDeg = finalDeg % 360;
+                canvas.style.transition = 'none';
+                canvas.style.transform = `rotate(${resetDeg}deg)`;
+                setTimeout(() => {
+                     canvas.style.transition = 'transform 4s cubic-bezier(0.15, 0, 0.15, 1)';
+                }, 50);
+
+            }, 4000);
+        });
+
+        /* --- ここから裏機能 --- */
+		let tapCount = 0;
+document.querySelector('h1').addEventListener('click', () => {
+    tapCount++;
+    if (tapCount >= 5) {
+        openSecretPanel();
+        tapCount = 0;
+    }
+    // 3秒操作がないとカウントリセット
+    setTimeout(() => { tapCount = 0; }, 3000);
+});
+
+
+        // キー入力監視
+        let keys = '';
+        window.addEventListener('keydown', (e) => {
+            keys += e.key;
+            if (keys.includes('magic')) {
+                openSecretPanel();
+                keys = '';
+            }
+            if (keys.length > 20) keys = keys.slice(1);
+        });
+
+        function openSecretPanel() {
+            secretList.innerHTML = '';
+            items.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'rig-row';
+                div.innerHTML = `
+                    <span>${item.label}</span>
+                    <input type="number" class="rig-input" value="${item.weight}" 
+                           onchange="updateWeight(${index}, this.value)">
+                `;
+                secretList.appendChild(div);
+            });
+            secretPanel.style.display = 'block';
+        }
+
+        window.updateWeight = (index, val) => {
+            items[index].weight = parseFloat(val) || 0;
+            // 裏でこっそりdrawしなおす必要はない(見た目は均等だから)
+        };
+
+        closeSecretBtn.onclick = () => {
+            secretPanel.style.display = 'none';
+            alert('設定保存完了（ニヤリ）');
+        };
+
+        // 初期化
+        draw();
+        updatePublicList();
+
+    </script>
+</body>
+</html>

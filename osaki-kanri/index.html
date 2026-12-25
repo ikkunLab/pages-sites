@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>みまもりモニター管理システム</title>
+    <style>
+        body { font-family: 'Helvetica Neue', Arial, sans-serif; padding: 40px; background: #eef2f7; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+        h2 { text-align: center; color: #1a73e8; margin-bottom: 30px; }
+        
+        /* 削除して詰まるときに少しふわっとさせるアニメーション */
+        .todo-item { 
+            display: flex; 
+            align-items: center; 
+            margin-bottom: 15px; 
+            gap: 12px; 
+            animation: fadeIn 0.2s ease-out; 
+        }
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: translateY(5px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+
+        input[type="text"] { flex: 1; padding: 12px; border: 2px solid #edeff2; border-radius: 10px; font-size: 16px; }
+        .delete-btn { background: #ff4757; color: white; border: none; border-radius: 10px; width: 40px; height: 40px; cursor: pointer; font-size: 20px; }
+        .delete-btn:hover { background: #ff2e44; }
+        
+        .add-btn { background: #f1f3f4; color: #1a73e8; border: 2px dashed #1a73e8; width: 100%; padding: 12px; border-radius: 10px; cursor: pointer; margin-top: 10px; font-weight: bold; }
+        .save-btn { background: #1a73e8; color: white; border: none; width: 100%; padding: 15px; border-radius: 10px; cursor: pointer; margin-top: 30px; font-size: 18px; font-weight: bold; }
+        .status { text-align: center; margin-top: 15px; font-size: 14px; color: #666; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>🏫 モニター掲示板 編集</h2>
+        <div id="todo-list">読み込み中...</div>
+        <button class="add-btn" onclick="addItem()">＋ 新しいメッセージを追加</button>
+        <button class="save-btn" onclick="saveData()">💾 この内容でモニターを更新</button>
+        <div id="status-msg" class="status"></div>
+    </div>
+
+    <script>
+        const GAS_URL = "https://script.google.com/macros/s/AKfycbzvxlXEvQVogAcKdGKnJimNrjJ39yYQVWM49M5o1v0sQ226RKTm16nTA2wiROma1W800Q/exec";
+        let items = [];
+
+        window.onload = loadData;
+
+        async function loadData() {
+            try {
+                const res = await fetch(GAS_URL);
+                const data = await res.json();
+                items = Array.isArray(data) ? data : [];
+                if (items.length === 0) items = [{ text: "" }];
+                render();
+            } catch (e) {
+                document.getElementById('todo-list').innerHTML = "読み込みエラー";
+            }
+        }
+
+        function render() {
+            const listEl = document.getElementById('todo-list');
+            listEl.innerHTML = '';
+            items.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'todo-item';
+                div.innerHTML = `
+                    <input type="text" value="${item.text}" oninput="items[${index}].text = this.value" placeholder="メッセージを入力...">
+                    <button class="delete-btn" onclick="removeItem(${index})">&times;</button>
+                `;
+                listEl.appendChild(div);
+            });
+        }
+
+        function addItem() {
+            items.push({ text: "" });
+            render();
+        }
+
+        // ここが自動詰めのポイント！
+        function removeItem(index) {
+            items.splice(index, 1);
+            render();
+        }
+
+        async function saveData() {
+            const btn = document.querySelector('.save-btn');
+            btn.disabled = true;
+            btn.textContent = "更新中...";
+            try {
+                await fetch(GAS_URL, {
+                    method: "POST",
+                    body: JSON.stringify(items)
+                });
+                alert("モニターを更新したよ！");
+            } catch (e) {
+                alert("保存に失敗しました。");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "💾 この内容でモニターを更新";
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bed Wars 初心者ガイド</title>
+    <style>
+        :root {
+            --bg: #1a1a2e;
+            --surface: #16213e;
+            --surface-hover: #1a2744;
+            --border: #2a3a5c;
+            --text: #e0e0e0;
+            --text-secondary: #b0b0b0;
+            --accent: #f0a500;
+            --red: #e74c3c;
+            --green: #2ecc71;
+            --dia-color: #5dcede;
+            --eme-color: #3ce67a;
+            --radius: 10px;
+            --radius-sm: 6px;
+            --transition: 0.2s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Helvetica Neue', 'Hiragino Sans', 'Yu Gothic', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 0 auto;
+            padding: 10px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 30px 20px 20px;
+            position: relative;
+        }
+        .header .icon-row {
+            font-size: 2.5rem;
+            letter-spacing: 6px;
+            margin-bottom: 6px;
+        }
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            background: linear-gradient(135deg, #f0a500, #e74c3c, #f0a500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 4px;
+        }
+        .header .subtitle {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            letter-spacing: 0.05em;
+        }
+        .header .credit {
+            font-size: 0.8rem;
+            color: #888;
+            margin-top: 8px;
+            letter-spacing: 0.04em;
+        }
+        .header .credit span {
+            color: var(--accent);
+            font-weight: 600;
+        }
+        .header::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 3px;
+            background: var(--accent);
+            margin: 16px auto 0;
+            border-radius: 4px;
+            opacity: 0.7;
+        }
+
+        /* ----- ルビ切り替えスイッチ ----- */
+        .ruby-switch-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin: 16px auto 4px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+        .ruby-switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+        .ruby-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #3a4a6a;
+            transition: 0.3s;
+            border-radius: 34px;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.3);
+        }
+        .slider::before {
+            content: "";
+            position: absolute;
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: #f5f3f0;
+            transition: 0.3s;
+            border-radius: 50%;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+        }
+        .ruby-switch input:checked + .slider {
+            background-color: #f0a500;
+        }
+        .ruby-switch input:checked + .slider::before {
+            transform: translateX(20px);
+            background-color: #1a1a2e;
+        }
+        .ruby-switch .slider .label-on,
+        .ruby-switch .slider .label-off {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 11px;
+            font-weight: 700;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            color: #fff;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+        .ruby-switch .slider .label-on {
+            left: 6px;
+            opacity: 1;
+        }
+        .ruby-switch .slider .label-off {
+            right: 5px;
+            opacity: 0;
+        }
+        .ruby-switch input:checked + .slider .label-on {
+            opacity: 0;
+        }
+        .ruby-switch input:checked + .slider .label-off {
+            opacity: 1;
+        }
+
+        /* ルビ非表示モード */
+        body.hide-ruby rt {
+            display: none;
+        }
+
+        /* 検索 */
+        .search-wrapper {
+            margin: 10px 0 20px;
+            position: relative;
+        }
+        .search-wrapper input {
+            width: 100%;
+            padding: 12px 45px 12px 20px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            color: var(--text);
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color var(--transition), box-shadow var(--transition);
+            letter-spacing: 0.03em;
+        }
+        .search-wrapper input::placeholder {
+            color: #6b7a8f;
+        }
+        .search-wrapper input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 12px rgba(240, 165, 0, 0.15);
+        }
+        .search-icon {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2rem;
+            color: #6b7a8f;
+            pointer-events: none;
+        }
+        .search-clear {
+            position: absolute;
+            right: 45px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #6b7a8f;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: none;
+            padding: 4px;
+            line-height: 1;
+        }
+        .search-clear.visible {
+            display: block;
+        }
+
+        .accordion {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .accordion-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            transition: border-color var(--transition), box-shadow var(--transition);
+        }
+        .accordion-item:hover {
+            border-color: #3a5078;
+        }
+        .accordion-item.open {
+            border-color: var(--accent);
+            box-shadow: 0 0 18px rgba(240, 165, 0, 0.15);
+        }
+        .accordion-item.hidden {
+            display: none;
+        }
+
+        .accordion-header {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            background: transparent;
+            border: none;
+            color: var(--text);
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            letter-spacing: 0.03em;
+            transition: background var(--transition), padding var(--transition);
+            text-align: left;
+            gap: 12px;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .accordion-header:hover {
+            background: var(--surface-hover);
+        }
+        .accordion-item.open .accordion-header {
+            padding-bottom: 12px;
+        }
+
+        .accordion-header .header-icon {
+            font-size: 1.5rem;
+            flex-shrink: 0;
+            width: 36px;
+            text-align: center;
+        }
+        .accordion-header .header-text {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+        }
+        .accordion-header .header-text .ja-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+            letter-spacing: 0.02em;
+        }
+        .accordion-header .arrow {
+            flex-shrink: 0;
+            font-size: 1.2rem;
+            transition: transform var(--transition);
+            color: var(--accent);
+            width: 28px;
+            text-align: center;
+        }
+        .accordion-item.open .accordion-header .arrow {
+            transform: rotate(180deg);
+        }
+
+        .accordion-body {
+            display: none;
+            padding: 0 20px;
+        }
+        .accordion-item.open .accordion-body {
+            display: block;
+            padding: 0 20px 20px;
+        }
+
+        .accordion-body .section-intro {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 14px;
+            padding-left: 4px;
+            border-left: 3px solid var(--border);
+            padding: 6px 0 6px 12px;
+        }
+
+        .term-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 6px;
+        }
+        @media (min-width: 600px) {
+            .term-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .term-card {
+            background: #0d1525;
+            border: 1px solid #1e2d45;
+            border-radius: var(--radius-sm);
+            padding: 10px 14px;
+            transition: background var(--transition);
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            scroll-margin-top: 80px;
+        }
+        .term-card:hover {
+            background: #111c30;
+        }
+        .term-card .term-name {
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #e8e8e8;
+            letter-spacing: 0.02em;
+            line-height: 1.6;
+        }
+        ruby rt {
+            font-size: 0.6em;
+            color: #ffcc80;
+            font-weight: 600;
+            letter-spacing: 0;
+        }
+        .term-card .term-desc {
+            font-size: 0.82rem;
+            color: #aaa;
+            line-height: 1.5;
+        }
+        .term-card .term-alias {
+            font-size: 0.7rem;
+            color: #777;
+            font-style: italic;
+        }
+
+        .term-link {
+            color: #f0a500;
+            text-decoration: underline;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .term-link:hover {
+            color: #ffc107;
+            text-decoration: none;
+        }
+
+        .sub-heading {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: var(--accent);
+            margin: 16px 0 8px;
+            padding-bottom: 4px;
+            border-bottom: 1px solid #2a3a5c;
+            letter-spacing: 0.03em;
+        }
+        .sub-heading:first-child {
+            margin-top: 4px;
+        }
+
+        .accordion-body ul,
+        .accordion-body ol {
+            padding-left: 20px;
+            margin: 6px 0 12px;
+            color: #ccc;
+            font-size: 0.88rem;
+        }
+        .accordion-body li {
+            margin-bottom: 5px;
+            line-height: 1.6;
+        }
+        .accordion-body li strong {
+            color: #e8e8e8;
+        }
+
+        .inline-code {
+            background: #0d1525;
+            color: #f0a500;
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+            white-space: nowrap;
+        }
+
+        .highlight-box {
+            background: #0d1525;
+            border: 1px solid #2a3a5c;
+            border-radius: var(--radius-sm);
+            padding: 12px 16px;
+            margin: 10px 0;
+            font-size: 0.85rem;
+            color: #ccc;
+            border-left: 4px solid var(--accent);
+        }
+        .highlight-box.tip {
+            border-left-color: var(--green);
+        }
+        .highlight-box.warning {
+            border-left-color: var(--red);
+        }
+
+        .tag {
+            display: inline-block;
+            background: #1e2d45;
+            color: #ccc;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            margin-right: 3px;
+        }
+        .tag.dia {
+            background: #1a3a40;
+            color: var(--dia-color);
+        }
+        .tag.eme {
+            background: #1a3a2a;
+            color: var(--eme-color);
+        }
+        .tag.gold {
+            background: #3a2e1a;
+            color: #f0a500;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 24px 10px;
+            color: #666;
+            font-size: 0.75rem;
+            letter-spacing: 0.03em;
+        }
+        .footer span {
+            color: #888;
+        }
+        .footer .coding-credit {
+            margin-top: 6px;
+            font-size: 0.7rem;
+            color: #555;
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            .accordion-header {
+                padding: 12px 14px;
+                font-size: 0.95rem;
+            }
+            .accordion-body {
+                padding: 0 14px;
+            }
+            .accordion-item.open .accordion-body {
+                padding: 0 14px 16px;
+            }
+            .term-grid {
+                grid-template-columns: 1fr;
+            }
+            .header .icon-row {
+                font-size: 2rem;
+            }
+            .ruby-switch-wrapper {
+                flex-wrap: wrap;
+                gap: 6px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="icon-row">🛏️⚔️💎</div>
+            <h1><ruby>Bed Wars<rt>ベッドウォーズ</rt></ruby> 初心者ガイド</h1>
+            <p class="subtitle">〜 用語・立ち回り・消費優先度をマスターしよう 〜</p>
+            <p class="credit">作成: <span>ikkun</span> ｜ 情報元: <span>しろ様</span></p>
+
+            <!-- ★ ルビ表示切り替えスイッチ ★ -->
+            <div class="ruby-switch-wrapper">
+                <span>🔤 フリガナ</span>
+                <label class="ruby-switch" aria-label="ルビ表示切り替え">
+                    <input type="checkbox" id="rubyToggle" checked>
+                    <span class="slider">
+                        <span class="label-on">ON</span>
+                        <span class="label-off">OFF</span>
+                    </span>
+                </label>
+                <span>表示</span>
+            </div>
+        </header>
+
+        <div class="search-wrapper">
+            <input type="text" id="searchInput" placeholder="用語や立ち回りを検索..." autocomplete="off">
+            <button class="search-clear" id="searchClear" aria-label="検索をクリア">✕</button>
+            <span class="search-icon">🔍</span>
+        </div>
+
+        <div class="accordion" id="accordionContainer">
+
+            <!-- 1. 用語 -->
+            <div class="accordion-item" id="accordion-terms">
+                <button class="accordion-header" aria-expanded="false">
+                    <span class="header-icon">📖</span>
+                    <span class="header-text">
+                        <span>用語集</span>
+                        <span class="ja-label"><ruby>Terminology<rt>ターミノロジー</rt></ruby></span>
+                    </span>
+                    <span class="arrow">▾</span>
+                </button>
+                <div class="accordion-body">
+                    <p class="section-intro">よく使われる略語や専門用語をまとめました。チャットで見かけたらここを参照してください。</p>
+                    <div class="term-grid">
+
+                        <div class="term-card" id="term-queue" data-keyword="queue">
+                            <span class="term-name"><ruby>queue<rt>キュー</rt></ruby></span>
+                            <span class="term-desc">試合の待機所。</span>
+                        </div>
+                        <div class="term-card" id="term-rq" data-keyword="rq">
+                            <span class="term-name"><ruby>rq<rt>アールキュー</rt></ruby> (<ruby>re-queue<rt>リキュー</rt></ruby>)</span>
+                            <span class="term-desc"><ruby>queue<rt>キュー</rt></ruby>に強い人がいた場合、引き返すこと。</span>
+                        </div>
+                        <div class="term-card" id="term-overlay" data-keyword="overlay">
+                            <span class="term-name"><ruby>overlay<rt>オーバーレイ</rt></ruby></span>
+                            <span class="term-desc"><ruby>queue<rt>キュー</rt></ruby>内にいたときに、その<ruby>queue<rt>キュー</rt></ruby>内のすべての人の<ruby>stats<rt>スタッツ</rt></ruby>が見れるツール。</span>
+                        </div>
+                        <div class="term-card" id="term-stats" data-keyword="stats">
+                            <span class="term-name"><ruby>stats<rt>スタッツ</rt></ruby></span>
+                            <span class="term-desc">これまでの試合の戦績。</span>
+                        </div>
+                        <div class="term-card" id="term-snipe" data-keyword="snipe">
+                            <span class="term-name"><ruby>snipe<rt>スナイプ</rt></ruby></span>
+                            <span class="term-desc">特定のターゲットがいそうな<ruby>queue<rt>キュー</rt></ruby>にわざと入ってターゲットの邪魔をすること。</span>
+                        </div>
+                        <div class="term-card" id="term-r" data-keyword="r">
+                            <span class="term-name"><ruby>r<rt>アール</rt></ruby> (<ruby>ready<rt>レディ</rt></ruby>)</span>
+                            <span class="term-desc">試合に行っていいことを示す。<ruby>party leader<rt>パーティーリーダー</rt></ruby>は<ruby>queue<rt>キュー</rt></ruby>にワープするときに <span class="inline-code">r?</span> と聞く。準備できたら <span class="inline-code">r</span>、まだなら <span class="inline-code">nr</span> と返す。</span>
+                            <span class="term-alias">※ めんどくさい人は事前に「always <ruby>r<rt>アール</rt></ruby>」と言っておく。</span>
+                        </div>
+                        <div class="term-card" id="term-nr" data-keyword="nr">
+                            <span class="term-name"><ruby>nr<rt>エヌアール</rt></ruby> (<ruby>non-ready<rt>ノンレディ</rt></ruby>)</span>
+                            <span class="term-desc">まだ準備ができていないことを示す返事。</span>
+                        </div>
+                        <div class="term-card" id="term-l" data-keyword="l">
+                            <span class="term-name"><ruby>L<rt>エル</rt></ruby></span>
+                            <span class="term-desc">乙（おつ）の意味。<ruby>Good game<rt>グッドゲーム</rt></ruby>の略としても使われる。</span>
+                        </div>
+                        <div class="term-card" id="term-lol" data-keyword="lol">
+                            <span class="term-name"><ruby>lol<rt>ロル</rt></ruby></span>
+                            <span class="term-desc"><ruby>laughing out loud<rt>ラフィングアウトラウド</rt></ruby>。「w」と同じような意味。</span>
+                        </div>
+                        <div class="term-card" id="term-lmao" data-keyword="lmao">
+                            <span class="term-name"><ruby>lmao<rt>ルマオ</rt></ruby></span>
+                            <span class="term-desc">(I'm) <ruby>laughing my ass off<rt>ラフィングマイアスオフ</rt></ruby>。大爆笑。</span>
+                        </div>
+                        <div class="term-card" id="term-inc" data-keyword="inc">
+                            <span class="term-name"><ruby>inc<rt>インク</rt></ruby> (<ruby>incoming<rt>インカミング</rt></ruby>)</span>
+                            <span class="term-desc">敵が自分の陣地に来ていることを知らせる単語。</span>
+                        </div>
+                        <div class="term-card" id="term-base" data-keyword="base">
+                            <span class="term-name"><ruby>base<rt>ベース</rt></ruby></span>
+                            <span class="term-desc">それぞれのチームの陣地。</span>
+                        </div>
+                        <div class="term-card" id="term-shop" data-keyword="shop">
+                            <span class="term-name"><ruby>shop<rt>ショップ</rt></ruby></span>
+                            <span class="term-desc">陣地の買い物できるところ。また買い物すること。</span>
+                        </div>
+                        <div class="term-card" id="term-gen" data-keyword="gen">
+                            <span class="term-name"><ruby>gen<rt>ジェン</rt></ruby> (<ruby>generator<rt>ジェネレーター</rt></ruby>)</span>
+                            <span class="term-desc">主に<ruby>base<rt>ベース</rt></ruby>にある、鉄や金を出してくれる機械。</span>
+                        </div>
+                        <div class="term-card" id="term-sp" data-keyword="sp">
+                            <span class="term-name"><ruby>sp<rt>エスピー</rt></ruby> (<ruby>split<rt>スプリット</rt></ruby>)</span>
+                            <span class="term-desc">下の「<ruby>split<rt>スプリット</rt></ruby>のやり方」セクションを参照。</span>
+                        </div>
+                        <div class="term-card" id="term-bridge" data-keyword="bridge">
+                            <span class="term-name"><ruby>bridge<rt>ブリッジ</rt></ruby></span>
+                            <span class="term-desc">橋をかけること。</span>
+                        </div>
+                        <div class="term-card" id="term-bb" data-keyword="bb">
+                            <span class="term-name"><ruby>bb<rt>ビービー</rt></ruby> (<ruby>bed broken<rt>ベッドブロウクン</rt></ruby>)</span>
+                            <span class="term-desc">ベッドを壊すこと。</span>
+                        </div>
+                        <div class="term-card" id="term-ob" data-keyword="ob">
+                            <span class="term-name"><ruby>ob<rt>オービー</rt></ruby> (<ruby>obsidian<rt>オブシディアン</rt></ruby>)</span>
+                            <span class="term-desc">黒曜石。ベッド防御の最上位ブロック。</span>
+                        </div>
+                        <div class="term-card" id="term-inv" data-keyword="inv">
+                            <span class="term-name"><ruby>inv<rt>インブ</rt></ruby> (<ruby>Invisibility<rt>インビジビリティ</rt></ruby>)</span>
+                            <span class="term-desc">透明化のポーション。</span>
+                        </div>
+                        <div class="term-card" id="term-sharp" data-keyword="sharp">
+                            <span class="term-name"><ruby>Sharp<rt>シャープ</rt></ruby> (<ruby>sharpness<rt>シャープネス</rt></ruby>)</span>
+                            <span class="term-desc"><span class="tag dia"><ruby>dia<rt>ダイヤ</rt></ruby></span>で購入。剣の強さを上げる。</span>
+                        </div>
+                        <div class="term-card" id="term-prot" data-keyword="prot">
+                            <span class="term-name"><ruby>Prot<rt>プロト</rt></ruby> (<ruby>protection<rt>プロテクション</rt></ruby>)</span>
+                            <span class="term-desc"><span class="tag dia"><ruby>dia<rt>ダイヤ</rt></ruby></span>で購入。防具の強さを上げる。</span>
+                        </div>
+                        <div class="term-card" id="term-trap" data-keyword="trap">
+                            <span class="term-name"><ruby>trap<rt>トラップ</rt></ruby></span>
+                            <span class="term-desc"><span class="tag dia"><ruby>dia<rt>ダイヤ</rt></ruby></span>で購入。敵侵入時にデバフ・味方にバフ。特に <strong><ruby>miner fatigue trap<rt>マイナーファティーグトラップ</rt></ruby></strong>（つるはしマーク）が主流。</span>
+                        </div>
+                        <div class="term-card" id="term-def" data-keyword="def">
+                            <span class="term-name"><ruby>def<rt>デフ</rt></ruby> (<ruby>defense<rt>ディフェンス</rt></ruby>)</span>
+                            <span class="term-desc">守り。ベッドを囲うこと、または侵入した敵を倒すこと。</span>
+                        </div>
+                        <div class="term-card" id="term-mid" data-keyword="mid">
+                            <span class="term-name"><ruby>mid<rt>ミッド</rt></ruby> (<ruby>middle island<rt>ミドルアイランド</rt></ruby>)</span>
+                            <span class="term-desc">中央の島。<span class="tag eme"><ruby>eme<rt>エメ</rt></ruby></span>が沸く。</span>
+                        </div>
+                        <div class="term-card" id="term-side" data-keyword="side">
+                            <span class="term-name"><ruby>side<rt>サイド</rt></ruby> (<ruby>side island<rt>サイドアイランド</rt></ruby>)</span>
+                            <span class="term-desc">外周にある陣地ではない島。<span class="tag dia"><ruby>dia<rt>ダイヤ</rt></ruby></span>が沸く。</span>
+                        </div>
+                        <div class="term-card" id="term-dia" data-keyword="dia">
+                            <span class="term-name"><ruby>dia<rt>ダイヤ</rt></ruby> (<ruby>diamond<rt>ダイアモンド</rt></ruby>)</span>
+                            <span class="term-desc"><ruby>side<rt>サイド</rt></ruby>に沸く資源。</span>
+                        </div>
+                        <div class="term-card" id="term-eme" data-keyword="eme">
+                            <span class="term-name"><ruby>eme<rt>エメ</rt></ruby> (<ruby>emerald<rt>エメラルド</rt></ruby>)</span>
+                            <span class="term-desc"><ruby>mid<rt>ミッド</rt></ruby>に沸く資源。</span>
+                        </div>
+                        <div class="term-card" id="term-fk" data-keyword="fk">
+                            <span class="term-name"><ruby>fk<rt>エフケー</rt></ruby> (<ruby>final kill<rt>ファイナルキル</rt></ruby>)</span>
+                            <span class="term-desc">ベッドが壊れたチームの人を倒すこと。</span>
+                        </div>
+                        <div class="term-card" id="term-fb-jump" data-keyword="fb jump">
+                            <span class="term-name"><ruby>fb jump<rt>エフビージャンプ</rt></ruby> (<ruby>fire ball jump<rt>ファイアボールジャンプ</rt></ruby>)</span>
+                            <span class="term-desc">火の玉を地面に当てて爆風を食らうことで飛ぶこと。</span>
+                        </div>
+                        <div class="term-card" id="term-block-in" data-keyword="ブロックイン">
+                            <span class="term-name"><ruby>block in<rt>ブロックイン</rt></ruby></span>
+                            <span class="term-desc">ベッドを壊す際、倒されないように自分の周りにブロックを置くこと。</span>
+                        </div>
+                        <div class="term-card" id="term-resources" data-keyword="リソース">
+                            <span class="term-name"><ruby>resources<rt>リソース</rt></ruby></span>
+                            <span class="term-desc"><ruby>eme<rt>エメ</rt></ruby>などの鉱石のこと。</span>
+                        </div>
+                        <div class="term-card" id="term-bg" data-keyword="bg">
+                            <span class="term-name"><ruby>bg<rt>ビージー</rt></ruby> (<ruby>bad game<rt>バッドゲーム</rt></ruby> / <ruby>bed gone<rt>ベッドゴーン</rt></ruby>)</span>
+                            <span class="term-desc">自分の陣地のベッドが壊れること。</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. 行動方法 -->
+            <div class="accordion-item" id="accordion-strategy">
+                <button class="accordion-header" aria-expanded="false">
+                    <span class="header-icon">🗺️</span>
+                    <span class="header-text">
+                        <span>行動方法</span>
+                        <span class="ja-label"><ruby>Basic Strategy<rt>ベーシックストラテジー</rt></ruby></span>
+                    </span>
+                    <span class="arrow">▾</span>
+                </button>
+                <div class="accordion-body">
+                    <p class="section-intro">試合開始からの基本的な動き方です。<ruby>map<rt>マップ</rt></ruby>によって初手が変わります。</p>
+                    <div class="highlight-box">
+                        <strong>🏁 まず初手</strong><br>
+                        <strong>即攻め<ruby>map<rt>マップ</rt></ruby></strong>（相手の陣地が<ruby>dia<rt>ダイヤ</rt></ruby>を挟まずに隣にある<ruby>map<rt>マップ</rt></ruby>）なら <strong>すぐ攻める</strong>。<br>
+                        即攻め<ruby>map<rt>マップ</rt></ruby>ではない場合、<span class="tag dia"><ruby>dia<rt>ダイヤ</rt></ruby></span> または <span class="tag eme"><ruby>eme<rt>エメ</rt></ruby></span> が沸く島まで<ruby>bridge<rt>ブリッジ</rt></ruby>。
+                        そこから近くの相手陣地に<ruby>bridge<rt>ブリッジ</rt></ruby>して <span class="inline-code"><ruby>bb<rt>ビービー</rt></ruby></span> する。
+                    </div>
+                    <div class="highlight-box tip">
+                        <strong>🛡️ <ruby>def<rt>デフ</rt></ruby>する人へ</strong><br>
+                        試合が始まって鉄が集まったらすぐに <strong>エンドストーン・羊毛</strong> などでベッドを囲いましょう。
+                    </div>
+                    <ul>
+                        <li><strong>ベッドを壊せた場合：</strong>そこに <span class="inline-code"><ruby>fk<rt>エフケー</rt></ruby></span> を取りに行くか、ほかのベッドを壊しに行く。</li>
+                        <li><strong>ベッドを壊された場合：</strong><ruby>mid<rt>ミッド</rt></ruby>や<ruby>side<rt>サイド</rt></ruby>島で <span class="tag dia"><ruby>dia<rt>ダイヤ</rt></ruby></span> や <span class="tag eme"><ruby>eme<rt>エメ</rt></ruby></span> を集める。</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 3. diaの消費の仕方 -->
+            <div class="accordion-item" id="accordion-dia">
+                <button class="accordion-header" aria-expanded="false">
+                    <span class="header-icon">💎</span>
+                    <span class="header-text">
+                        <span><ruby>dia<rt>ダイヤ</rt></ruby>の消費の仕方</span>
+                        <span class="ja-label"><ruby>Diamond Spending<rt>ダイアモンドスペンディング</rt></ruby></span>
+                    </span>
+                    <span class="arrow">▾</span>
+                </button>
+                <div class="accordion-body">
+                    <p class="section-intro">集めた<span class="tag dia"><ruby>dia<rt>ダイヤ</rt></ruby></span>の数に応じた最適な消費プランです。</p>
+                    <div class="term-grid">
+                        <div class="term-card"><span class="term-name"><span class="tag dia">1〜4個</span></span><span class="term-desc"><strong><ruby>trap<rt>トラップ</rt></ruby></strong> を1〜2個買って<ruby>chest<rt>チェスト</rt></ruby>に預ける。</span></div>
+                        <div class="term-card"><span class="term-name"><span class="tag dia">5〜7個</span></span><span class="term-desc"><strong><ruby>Prot<rt>プロト</rt></ruby></strong> を買う。余ったら <strong><ruby>trap<rt>トラップ</rt></ruby></strong> を1個買い、さらに余ったら<ruby>chest<rt>チェスト</rt></ruby>へ。</span></div>
+                        <div class="term-card"><span class="term-name"><span class="tag dia">8個</span></span><span class="term-desc"><strong><ruby>Prot<rt>プロト</rt></ruby></strong> と <strong><ruby>trap<rt>トラップ</rt></ruby></strong> を1〜2個買う。</span></div>
+                        <div class="term-card"><span class="term-name"><span class="tag dia">9個以上</span></span><span class="term-desc"><strong><ruby>Sharp<rt>シャープ</rt></ruby></strong> と <strong><ruby>trap<rt>トラップ</rt></ruby></strong> を1〜2個買い、余ったら<ruby>chest<rt>チェスト</rt></ruby>に預ける。</span></div>
+                    </div>
+                    <div class="highlight-box tip" style="margin-top:12px;">
+                        <strong>📈 さらに集めるときの優先順位：</strong><br>
+                        <span class="inline-code"><ruby>trap<rt>トラップ</rt></ruby> ×2</span> → <span class="inline-code"><ruby>Sharp<rt>シャープ</rt></ruby></span> → <span class="inline-code"><ruby>Prot<rt>プロト</rt></ruby></span> の順に優先的に買う。全部買えたら <strong><ruby>Prot<rt>プロト</rt></ruby></strong> を上げていこう。
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. emeの消費の仕方 -->
+            <div class="accordion-item" id="accordion-eme">
+                <button class="accordion-header" aria-expanded="false">
+                    <span class="header-icon">🟢</span>
+                    <span class="header-text">
+                        <span><ruby>eme<rt>エメ</rt></ruby>の消費の仕方</span>
+                        <span class="ja-label"><ruby>Emerald Spending<rt>エメラルドスペンディング</rt></ruby></span>
+                    </span>
+                    <span class="arrow">▾</span>
+                </button>
+                <div class="accordion-body">
+                    <p class="section-intro">集めた<span class="tag eme"><ruby>eme<rt>エメ</rt></ruby></span>の数に応じた最適な消費プランです。</p>
+                    <div class="term-grid">
+                        <div class="term-card"><span class="term-name"><span class="tag eme">〜7個</span></span><span class="term-desc"><strong><ruby>inv<rt>インブ</rt></ruby></strong> などの<ruby>pot<rt>ポーション</rt></ruby>を買って凸ろう。<span class="inline-code"><ruby>inv<rt>インブ</rt></ruby></span> を使う場合は <strong><ruby>magic milk<rt>マジックミルク</rt></ruby></strong> を必ず使用すること。<br>※ <span class="inline-code"><ruby>ob<rt>オービー</rt></ruby></span> 購入のために取っておくのもアリ。</span></div>
+                        <div class="term-card"><span class="term-name"><span class="tag eme">8個〜</span></span><span class="term-desc">ベッドの周りを <strong><ruby>ob<rt>オービー</rt></ruby></strong> に変えよう。余ったら上記（<ruby>inv<rt>インブ</rt></ruby>等）を実行。</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. rushの仕方 -->
+            <div class="accordion-item" id="accordion-rush">
+                <button class="accordion-header" aria-expanded="false">
+                    <span class="header-icon">⚡</span>
+                    <span class="header-text">
+                        <span><ruby>rush<rt>ラッシュ</rt></ruby>の仕方</span>
+                        <span class="ja-label"><ruby>How to Rush<rt>ハウトゥラッシュ</rt></ruby></span>
+                    </span>
+                    <span class="arrow">▾</span>
+                </button>
+                <div class="accordion-body">
+                    <p class="section-intro">効率的な<ruby>rush<rt>ラッシュ</rt></ruby>のための役割分担です。</p>
+                    <div class="highlight-box">
+                        <strong>👤 役割：</strong>
+                        <ol>
+                            <li><strong><ruby>bridger<rt>ブリッジャー</rt></ruby></strong> — <ruby>bridge<rt>ブリッジ</rt></ruby>する人</li>
+                            <li><strong>second <ruby>bridger<rt>ブリッジャー</rt></ruby></strong> — <ruby>bridger<rt>ブリッジャー</rt></ruby>が落ちた時に続きをする人</li>
+                            <li><strong><ruby>tool<rt>ツール</rt></ruby></strong> — <ruby>tool<rt>ツール</rt></ruby>を買ってベッドを壊す人</li>
+                        </ol>
+                        <strong>そして最後に <ruby>def<rt>デフ</rt></ruby> を決める。</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6. splitのやり方 -->
+            <div class="accordion-item" id="accordion-split">
+                <button class="accordion-header" aria-expanded="false">
+                    <span class="header-icon">🤝</span>
+                    <span class="header-text">
+                        <span><ruby>split<rt>スプリット</rt></ruby>のやり方</span>
+                        <span class="ja-label"><ruby>How to Split Resources<rt>ハウトゥスプリットリソース</rt></ruby></span>
+                    </span>
+                    <span class="arrow">▾</span>
+                </button>
+                <div class="accordion-body">
+                    <p class="section-intro">資源を効率的に分配するための方法です。味方との連携が鍵。</p>
+                    <div class="sub-heading">🙋 する側</div>
+                    <ol>
+                        <li><ruby>generator<rt>ジェネレーター</rt></ruby>付近に立つ（<ruby>generator<rt>ジェネレーター</rt></ruby>から半径 <strong>約2ブロック</strong>、ぎりぎり取れない距離）。</li>
+                        <li>味方が取るまで待つ。</li>
+                    </ol>
+                    <div class="sub-heading">🙆 される側</div>
+                    <ol>
+                        <li>味方がすでに準備していたら取る。</li>
+                    </ol>
+                    <div class="highlight-box warning">
+                        <strong>💡 ポイント：</strong> 死んだときに<ruby>kill log<rt>キルログ</rt></ruby>を見て、自分よりも後に死んでいる人がいたら<ruby>split<rt>スプリット</rt></ruby>を実行しましょう。
+                    </div>
+                </div>
+            </div>
+
+            <!-- 7. その他 -->
+            <div class="accordion-item" id="accordion-other">
+                <button class="accordion-header" aria-expanded="false">
+                    <span class="header-icon">📝</span>
+                    <span class="header-text">
+                        <span>その他</span>
+                        <span class="ja-label"><ruby>Other Tips<rt>アザーチップス</rt></ruby></span>
+                    </span>
+                    <span class="arrow">▾</span>
+                </button>
+                <div class="accordion-body">
+                    <p class="section-intro">知っておくと役立つ補足情報です。</p>
+                    <ul>
+                        <li>🎒 <strong><ruby>party<rt>パーティー</rt></ruby>で試合をやるときは共有<ruby>chest<rt>チェスト</rt></ruby>を使おう！</strong></li>
+                        <li>🪙 <strong>金が溜まったら</strong>（もし買っていなかったら）早く <strong>鉄防具</strong> を買おう！</li>
+                        <li>⚠️ <strong><ruby>inc<rt>インク</rt></ruby>しているときは<ruby>shop<rt>ショップ</rt></ruby>している時間はないです。</strong> すぐに対応を。</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+
+        <footer class="footer">
+            <p>🛏️ <ruby>Bed Wars Beginner Guide<rt>ベッドウォーズビギナーガイド</rt></ruby> — <span>作成: ikkun / 情報元: しろ様</span></p>
+            <p class="coding-credit">コーディング: AI</p>
+            <p style="margin-top:4px;">初心者の方はぜひ活用してください 🎮</p>
+        </footer>
+    </div>
+
+    <script>
+        (function() {
+            // ----- ルビ表示切り替え -----
+            const rubyToggle = document.getElementById('rubyToggle');
+            const body = document.body;
+
+            // 保存された設定を復元（デフォルトは表示 = ON）
+            const savedRuby = localStorage.getItem('rubyVisible');
+            if (savedRuby === 'false') {
+                body.classList.add('hide-ruby');
+                rubyToggle.checked = false;
+            } else {
+                body.classList.remove('hide-ruby');
+                rubyToggle.checked = true;
+            }
+
+            rubyToggle.addEventListener('change', function() {
+                if (this.checked) {
+                    body.classList.remove('hide-ruby');
+                    localStorage.setItem('rubyVisible', 'true');
+                } else {
+                    body.classList.add('hide-ruby');
+                    localStorage.setItem('rubyVisible', 'false');
+                }
+            });
+
+            // ----- アコーディオン -----
+            const accordionItems = document.querySelectorAll('.accordion-item');
+            accordionItems.forEach(item => {
+                const header = item.querySelector('.accordion-header');
+                header.addEventListener('click', () => {
+                    const isOpen = item.classList.contains('open');
+                    accordionItems.forEach(other => {
+                        other.classList.remove('open');
+                        other.querySelector('.accordion-header').setAttribute('aria-expanded', 'false');
+                    });
+                    if (!isOpen) {
+                        item.classList.add('open');
+                        header.setAttribute('aria-expanded', 'true');
+                    } else {
+                        item.classList.remove('open');
+                        header.setAttribute('aria-expanded', 'false');
+                    }
+                });
+                header.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        header.click();
+                    }
+                });
+            });
+
+            // ----- 検索 -----
+            const searchInput = document.getElementById('searchInput');
+            const searchClear = document.getElementById('searchClear');
+            const allItems = document.querySelectorAll('.accordion-item');
+
+            function performSearch() {
+                const term = searchInput.value.trim().toLowerCase();
+                if (term.length > 0) {
+                    searchClear.classList.add('visible');
+                } else {
+                    searchClear.classList.remove('visible');
+                }
+                allItems.forEach(item => {
+                    const text = item.innerText.toLowerCase();
+                    if (term === '' || text.includes(term)) {
+                        item.classList.remove('hidden');
+                    } else {
+                        item.classList.add('hidden');
+                    }
+                });
+            }
+
+            searchInput.addEventListener('input', performSearch);
+            searchClear.addEventListener('click', () => {
+                searchInput.value = '';
+                performSearch();
+                searchInput.focus();
+            });
+            performSearch();
+
+            // ----- 用語リンク機能 -----
+            function linkifyAllContent() {
+                const termCards = document.querySelectorAll('.term-card');
+                const termMap = new Map();
+
+                termCards.forEach(card => {
+                    const keyword = card.getAttribute('data-keyword');
+                    if (!keyword) return;
+                    const id = card.id || 'term-' + keyword.toLowerCase();
+                    card.id = id;
+                    termMap.set(keyword.toLowerCase(), { id, card });
+                });
+
+                const bodies = document.querySelectorAll('.accordion-body');
+                bodies.forEach(body => {
+                    processTextNodesInBody(body, termMap);
+                });
+            }
+
+            function processTextNodesInBody(element, termMap) {
+                const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT, {
+                    acceptNode: function(node) {
+                        if (node.parentElement.closest('.term-link')) return NodeFilter.FILTER_REJECT;
+                        if (node.parentElement.closest('.term-name')) return NodeFilter.FILTER_REJECT;
+                        if (node.parentElement.closest('rt')) return NodeFilter.FILTER_REJECT;
+                        return NodeFilter.FILTER_ACCEPT;
+                    }
+                });
+                const nodesToReplace = [];
+                while (walker.nextNode()) {
+                    nodesToReplace.push(walker.currentNode);
+                }
+                nodesToReplace.forEach(node => {
+                    const parent = node.parentNode;
+                    let html = node.textContent;
+                    let replaced = false;
+                    const keywords = Array.from(termMap.keys()).sort((a, b) => b.length - a.length);
+                    for (const keyword of keywords) {
+                        const termInfo = termMap.get(keyword);
+                        const ancestorCard = parent.closest('.term-card');
+                        if (ancestorCard && ancestorCard === termInfo.card) continue;
+                        const escapedKey = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                        let regex;
+                        if (/^[a-zA-Z]+$/.test(keyword)) {
+                            regex = new RegExp(`\\b${escapedKey}\\b`, 'gi');
+                        } else {
+                            regex = new RegExp(`(^|[^\\w])(${escapedKey})(?=[^\\w]|$)`, 'gi');
+                        }
+                        const newHtml = html.replace(regex, (match, ...args) => {
+                            if (args.length >= 3) {
+                                const before = args[0] || '';
+                                const matchedTerm = args[1];
+                                return `${before}<a class="term-link" onclick="jumpToTerm('${termInfo.id}')">${matchedTerm}</a>`;
+                            } else {
+                                return `<a class="term-link" onclick="jumpToTerm('${termInfo.id}')">${match}</a>`;
+                            }
+                        });
+                        if (newHtml !== html) {
+                            html = newHtml;
+                            replaced = true;
+                        }
+                    }
+                    if (replaced) {
+                        const span = document.createElement('span');
+                        span.innerHTML = html;
+                        parent.replaceChild(span, node);
+                        while (span.firstChild) {
+                            parent.insertBefore(span.firstChild, span);
+                        }
+                        parent.removeChild(span);
+                    }
+                });
+            }
+
+            window.jumpToTerm = function(termId) {
+                searchInput.value = '';
+                performSearch();
+                const termAccordion = document.getElementById('accordion-terms');
+                if (termAccordion && !termAccordion.classList.contains('open')) {
+                    termAccordion.classList.add('open');
+                    termAccordion.querySelector('.accordion-header').setAttribute('aria-expanded', 'true');
+                }
+                const target = document.getElementById(termId);
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    target.style.transition = 'background 0.3s';
+                    target.style.background = '#1e3a5f';
+                    setTimeout(() => {
+                        target.style.background = '';
+                    }, 1500);
+                }
+            };
+
+            linkifyAllContent();
+        })();
+    </script>
+</body>
+</html>

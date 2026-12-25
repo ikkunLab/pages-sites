@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>いっくんの予定送信ボード</title>
+    <!-- Google Fonts & Material Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="phone-container">
+        <header class="app-header">
+            <div class="header-top">
+                <span class="material-icons-round header-icon">send_to_mobile</span>
+                <button id="settings-toggle-btn" class="settings-btn" title="接続先PCの設定">
+                    <span class="material-icons-round">settings</span>
+                </button>
+            </div>
+            <h1>予定をPCへ送る</h1>
+            <p>いっくんのデスクトップにリアルタイムで付箋を貼るよ</p>
+        </header>
+
+        <!-- PC接続先URL設定モーダル (初期非表示) -->
+        <div id="settings-modal" class="settings-modal hidden">
+            <div class="settings-card">
+                <div class="settings-header">
+                    <span class="material-icons-round">computer</span>
+                    <h3>PCの接続先設定</h3>
+                </div>
+                <p>PCアプリの画面に表示されているURLを入力してね</p>
+                <div class="input-group">
+                    <input type="url" id="target-url-input" placeholder="例: https://xxx.trycloudflare.com">
+                </div>
+                <div class="settings-actions">
+                    <button id="save-url-btn" class="submit-button">保存する</button>
+                    <button id="close-settings-btn" class="btn-secondary">閉じる</button>
+                </div>
+            </div>
+        </div>
+
+        <main class="form-container">
+            <form id="schedule-form" onsubmit="return false;">
+                <!-- タイトル -->
+                <div class="input-group">
+                    <label for="title">
+                        <span class="material-icons-round">edit</span> 予定のタイトル <span class="required">*</span>
+                    </label>
+                    <input type="text" id="title" placeholder="（例）15時からミーティング" required autocomplete="off">
+                </div>
+
+                <!-- 日付 -->
+                <div class="input-group">
+                    <label for="date">
+                        <span class="material-icons-round">calendar_today</span> 日付
+                    </label>
+                    <input type="date" id="date">
+                </div>
+
+                <!-- 時間（開始・終了） -->
+                <div class="row-group">
+                    <div class="input-group">
+                        <label for="start-time">
+                            <span class="material-icons-round">schedule</span> 開始
+                        </label>
+                        <input type="time" id="start-time">
+                    </div>
+                    <div class="input-group">
+                        <label for="end-time">
+                            <span class="material-icons-round">schedule</span> 終了
+                        </label>
+                        <input type="time" id="end-time">
+                    </div>
+                </div>
+
+                <!-- カラー選択 -->
+                <div class="input-group">
+                    <label>
+                        <span class="material-icons-round">palette</span> 付箋の色
+                    </label>
+                    <div class="color-picker">
+                        <label class="color-option active" style="--color: #ff5e7e;">
+                            <input type="radio" name="color" value="#ff5e7e" checked>
+                            <span class="checkmark"></span>
+                        </label>
+                        <label class="color-option" style="--color: #3b82f6;">
+                            <input type="radio" name="color" value="#3b82f6">
+                            <span class="checkmark"></span>
+                        </label>
+                        <label class="color-option" style="--color: #10b981;">
+                            <input type="radio" name="color" value="#10b981">
+                            <span class="checkmark"></span>
+                        </label>
+                        <label class="color-option" style="--color: #f59e0b;">
+                            <input type="radio" name="color" value="#f59e0b">
+                            <span class="checkmark"></span>
+                        </label>
+                        <label class="color-option" style="--color: #8b5cf6;">
+                            <input type="radio" name="color" value="#8b5cf6">
+                            <span class="checkmark"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- メモ・詳細 -->
+                <div class="input-group">
+                    <label for="description">
+                        <span class="material-icons-round">notes</span> メモ（詳細）
+                    </label>
+                    <textarea id="description" placeholder="持ち物やURL、メモなど..." rows="3"></textarea>
+                </div>
+
+                <!-- 送信ボタン -->
+                <button type="submit" id="submit-btn" class="submit-button">
+                    <span>送信する</span>
+                    <span class="material-icons-round icon-send">send</span>
+                </button>
+            </form>
+        </main>
+
+        <!-- 送信完了トースト -->
+        <div id="success-toast" class="success-toast hidden">
+            <div class="toast-content">
+                <span class="material-icons-round toast-icon">check_circle</span>
+                <h3>送信したよ！</h3>
+                <p>PCの画面を確認してみてね</p>
+            </div>
+        </div>
+
+        <!-- パスコード認証画面 (初期は表示、トークンがあればJSで非表示化) -->
+        <div id="auth-overlay" class="auth-overlay">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <span class="material-icons-round auth-icon">lock</span>
+                    <h2>ログイン</h2>
+                    <p>PC画面に表示されているPINコードを入力してね！</p>
+                </div>
+
+                <!-- 接続先PC URL設定（ログイン前でも設定できるように）-->
+                <div class="auth-url-section">
+                    <button id="auth-url-toggle" class="auth-url-toggle">
+                        <span class="material-icons-round">computer</span>
+                        PCの接続先URLを設定する
+                        <span class="material-icons-round toggle-arrow">expand_more</span>
+                    </button>
+                    <div id="auth-url-box" class="auth-url-box hidden">
+                        <p class="auth-url-hint">PCアプリ起動後にターミナルに表示される <code>trycloudflare.com</code> のURLを入力してね</p>
+                        <input type="url" id="auth-target-url-input" placeholder="https://xxxx.trycloudflare.com" autocomplete="off">
+                        <button id="auth-save-url-btn" class="submit-button" style="margin-top:8px;">URLを保存する</button>
+                    </div>
+                </div>
+
+                <form id="auth-form" onsubmit="return false;">
+                    <div class="input-group">
+                        <input type="password" id="pin-input" placeholder="PINコード (初期: 1234)" maxlength="8" required autocomplete="off">
+                    </div>
+                    <div id="auth-error" class="auth-error hidden">パスコードが違うよ！</div>
+                    <button type="submit" id="auth-btn" class="submit-button">
+                        <span>送信画面を開く</span>
+                        <span class="material-icons-round">key</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+<script src="script.js"></script>
+</html>
